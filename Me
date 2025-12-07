@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gerasim · Witchy Whimsical Gemini</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #05030a;
+      --bg-alt: #0b0615;
+      --accent: #e77af2;
+      --accent-soft: rgba(231, 122, 242, 0.25);
+      --text: #f7f2ff;
+      --text-muted: #b6a9d8;
+      --card: rgba(18, 10, 35, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow-soft: 0 0 40px rgba(0, 0, 0, 0.7);
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --transition-fast: 0.2s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1c0f35 0, #05030a 50%, #020008 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Floating stars background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,0.7) 0, transparent 40%),
+        radial-gradient(1.5px 1.5px at 80% 10%, rgba(231,122,242,0.9) 0, transparent 40%),
+        radial-gradient(1.5px 1.5px at 30% 80%, rgba(155,200,255,0.9) 0, transparent 40%);
+      opacity: 0.9;
+      animation: twinkle 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.4; transform: translateY(0); }
+      100% { opacity: 0.9; transform: translateY(-10px); }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0); }
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      background: linear-gradient(
+        to bottom,
+        rgba(5, 3, 15, 0.96),
+        rgba(5, 3, 15, 0.7),
+        transparent
+      );
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.2rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .sigil {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #e77af2 40%, #3c104b 70%);
+      box-shadow: 0 0 18px rgba(231, 122, 242, 0.7);
+      position: relative;
+    }
+
+    .sigil::before,
+    .sigil::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(5, 3, 15, 0.6);
+    }
+
+    .sigil::after {
+      inset: 11px;
+      border-style: dotted;
+    }
+
+    .nav-title {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      transition: var(--transition-fast);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    nav a:hover {
+      border-color: var(--accent-soft);
+      background: rgba(231, 122, 242, 0.06);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.2rem 4rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .hero-badge {
+        justify-content: center;
+      }
+      .hero h1 {
+        text-align: center;
+      }
+      .hero-sub,
+      .hero-tags {
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 6, 21, 0.9);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 1rem;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #77ffb4;
+      box-shadow: 0 0 10px rgba(119, 255, 180, 0.9);
+    }
+
+    .hero-badge span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      margin-bottom: 0.4rem;
+    }
+
+    h1 span.highlight {
+      background: linear-gradient(120deg, #e77af2, #ffcf71, #9ad5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 34rem;
+      font-size: 0.98rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.25rem 0.8rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(8, 4, 20, 0.9);
+      color: var(--text-muted);
+    }
+
+    .hero-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.3rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+      animation: float 7s ease-in-out infinite;
+    }
+
+    .hero-moon {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 20% 20%, #ffffff, #ffe7c7 40%, #f0b6ff 70%, transparent 100%);
+      top: -40px;
+      right: -40px;
+      opacity: 0.35;
+      filter: blur(1px);
+    }
+
+    .hero-spell {
+      position: relative;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .hero-spell-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      color: #fddfff;
+    }
+
+    .hero-spell-body {
+      font-style: italic;
+    }
+
+    section {
+      margin-bottom: 2.6rem;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #e9d8ff;
+    }
+
+    .section-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.3rem 1.2rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(231, 122, 242, 0.14), transparent 55%);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .pill-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .bio {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .bio strong {
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    ul.chips {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    ul.chips li {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(7, 2, 18, 0.9);
+      color: var(--text-muted);
+    }
+
+    .list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .list li {
+      position: relative;
+      padding-left: 1.2rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .list li::before {
+      content: "✶";
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      font-size: 0.7rem;
+      color: var(--accent);
+    }
+
+    .two-col-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.3rem 1.4rem;
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.4rem;
+    }
+
+    .two-col-list li {
+      position: relative;
+      padding-left: 1.2rem;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .two-col-list li::before {
+      content: "☾";
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+      background: rgba(12, 7, 30, 0.9);
+      white-space: nowrap;
+    }
+
+    .quote {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--text-muted);
+      border-left: 2px solid rgba(231, 122, 242, 0.5);
+      padding-left: 0.8rem;
+      margin-top: 0.6rem;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.6rem;
+    }
+
+    @media (max-width: 760px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.4rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(9, 4, 20, 0.9);
+      font-size: 0.86rem;
+    }
+
+    .contact-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .contact-placeholder {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    .contact-link-btn {
+      font-size: 0.76rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(231, 122, 242, 0.6);
+      background: radial-gradient(circle at top left, rgba(231, 122, 242, 0.25), rgba(5, 3, 15, 0.9));
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #ffeaff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.2rem 2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header>
+    <div class="nav">
+      <div class="nav-brand">
+        <div class="sigil"></div>
+        <div class="nav-title">Gerasim · Witchy & Whimsical</div>
+      </div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#vibes">Vibes</a>
+        <a href="#creative">Creative</a>
+        <a href="#spirituality">Spirituality</a>
+        <a href="#work-study">Work · Study</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <div class="hero-badge-dot"></div>
+          <span>Currently incarnated in Yerevan</span>
+        </div>
+        <h1>
+          Hi, I’m <span class="highlight">Gerasim</span>
+        </h1>
+        <p class="hero-sub">
+          A <strong>21-year-old Gemini</strong>, witchy daydreamer and overthinking main character.
+          I juggle <strong>European Languages & Communication</strong>, waiting tables, creative chaos,
+          and a very opinionated intuition.
+        </p>
+        <div class="hero-tags">
+          <span class="tag">witchy & whimsical</span>
+          <span class="tag">tarot & astrology</span>
+          <span class="tag">guitar & sketching</span>
+          <span class="tag">soft but not stupid</span>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-moon"></div>
+        <div class="hero-spell">
+          <div class="hero-spell-title">Personal spell</div>
+          <div class="hero-spell-body">
+            “May I attract people who respect my boundaries, match my depth, and
+            never mistake my softness for lack of standards.”
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="section-title-row">
+        <h2>About</h2>
+        <div class="section-note">who I am when nobody’s watching</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="pill-label">Bio</div>
+          <p class="bio">
+            I’m <strong>Gerasim</strong>, a 21-year-old Gemini from <strong>Yerevan, Armenia</strong>,
+            studying <strong>European Languages & Communication</strong> and learning how to be
+            both gentle and terrifyingly honest at the same time.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            I’m a <strong>creative, overthinking, slightly dramatic witch-bestie type</strong>:
+            I sketch, romanticize bus rides, read too much into songs on my stories, and treat life like
+            a slow-burn character arc. I care about <strong>authenticity, boundaries, emotional maturity</strong>
+            and I would really rather be alone than surrounded by people who don’t get it.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            Spiritually, emotionally, and aesthetically, I’m somewhere between
+            <em>“cozy witch with tarot deck”</em> and <em>“main character walking home with
+            headphones on, planning a new era.”</em>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">Quick facts</div>
+          <ul class="list">
+            <li>Sun in Gemini, powered by curiosity, chaos, and good conversation.</li>
+            <li>Uses <strong>tarot, intuition & a bit of witchcraft</strong> as navigation tools.</li>
+            <li>Loves solo activities: cinema dates with self, reading, wandering in cities.</li>
+            <li>Soft-hearted but not here for low-effort energy or half-truths.</li>
+            <li>Currently single and focused on making peace with myself first.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vibes / Hobbies -->
+    <section id="vibes">
+      <div class="section-title-row">
+        <h2>Vibes & Hobbies</h2>
+        <div class="section-note">what my main character montage looks like</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="pill-label">Hobbies I actually enjoy</div>
+          <ul class="list">
+            <li><strong>Sketching & visual aesthetics</strong> – little drawings, decorations, and dreamy layouts.</li>
+            <li><strong>Guitar</strong> – still in the student era, but music is a big piece of my identity.</li>
+            <li><strong>Tarot & oracles</strong> – pulling cards, reading energy, overanalyzing spreads.</li>
+            <li><strong>Cinema & series</strong> – going alone, fully immersed, no small talk, all feelings.</li>
+            <li><strong>Writing & captions</strong> – turning small moments into dramatic little stories.</li>
+            <li><strong>Spiritual experiments</strong> – dowsing rods, energy work, intuition training.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">Core aesthetics</div>
+          <ul class="chips">
+            <li>witchy but soft</li>
+            <li>night bus main character</li>
+            <li>purple / maroon / candlelight</li>
+            <li>rainy cafe windows</li>
+            <li>books as souvenirs</li>
+            <li>tarot on the table</li>
+            <li>slightly dramatic captions</li>
+            <li>a bit of danger, a lot of heart</li>
+          </ul>
+          <p class="quote">
+            “I opened this book expecting a story… it opened me back.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creative / Projects -->
+    <section id="creative">
+      <div class="section-title-row">
+        <h2>Creative Side</h2>
+        <div class="section-note">where my brain goes when it’s not overthinking</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="pill-label">What I like to create</div>
+          <ul class="list">
+            <li><strong>Sketches & doodles</strong> – tiny details on paper, receipts, notebooks, anything.</li>
+            <li><strong>Storylike captions</strong> – turning a simple picture into a mini narrative.</li>
+            <li><strong>Aesthetic moments</strong> – outfits, photos, and little rituals that feel cinematic.</li>
+          </ul>
+          <p class="muted" style="margin-top:0.8rem;">
+            I’m not trying to be perfect. I just want what I create to feel like me:
+            honest, a bit witchy, a bit dramatic, but always real.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">Future ideas</div>
+          <ul class="two-col-list">
+            <li>Personal blog or diary-style posts</li>
+            <li>Tarot / spiritual reflections</li>
+            <li>Story-time videos & voice notes</li>
+            <li>Sketchbook tours and decor</li>
+            <li>Playlists for specific moods</li>
+            <li>“Main character” daily vlogs (maybe)</li>
+          </ul>
+          <p class="muted" style="margin-top:0.7rem;">
+            I keep imagining myself as a blogger – someone who turns everyday life into
+            something quietly magical. I’m not fully there yet, but the vision is alive.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spirituality -->
+    <section id="spirituality">
+      <div class="section-title-row">
+        <h2>Spirituality</h2>
+        <div class="section-note">tarot, intuition & other unexplainable things</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="pill-label">How I see it</div>
+          <p class="bio">
+            I’m drawn to <strong>astrology, tarot, energy work, and subtle signs</strong>. Not in a blindly
+            naive way, but in a “my intuition has something to say, and I’m listening” way.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            I use <strong>tarot cards</strong> actively – to reflect, to ask better questions, and to call myself
+            out when I’m ignoring what I already know. I also play with <strong>dowsing rods</strong> and other
+            tools, more as a way to converse with my own subconscious and the energy around me.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            I like the balance between <em>logic</em> and <em>mystery</em>: I can look for scientific explanations
+            and still leave room for the unknown.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">Spiritual keywords</div>
+          <div class="pill-row">
+            <span class="pill">Gemini sun energy</span>
+            <span class="pill">gut feelings</span>
+            <span class="pill">shadow work</span>
+            <span class="pill">protection & boundaries</span>
+            <span class="pill">signs & synchronicities</span>
+            <span class="pill">tarot spreads at midnight</span>
+          </div>
+          <p class="quote">
+            “Not everything is meant to be proven. Some things are just meant to be felt.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work & Study -->
+    <section id="work-study">
+      <div class="section-title-row">
+        <h2>Work · Study</h2>
+        <div class="section-note">real life responsibilities, unfortunately</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="pill-label">Studies</div>
+          <p class="bio">
+            I study <strong>European Languages & Communication</strong>. I like words, cultures, and the way
+            language shapes how we think, feel, and connect.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            I’m not the “cold technical” type – I’m more drawn to <strong>creative expression, emotional nuance,
+            and storytelling</strong> than to anything purely logical. But I still try to keep my head clear
+            and think critically, even when my feelings are loud.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">Work</div>
+          <p class="bio">
+            I work as a <strong>waiter</strong>, which means I spend a lot of time observing people,
+            conversations, and tiny human details.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            I’m looking for ways to leave a little <strong>signature</strong> in what I do – a drawing on
+            a receipt, a kind word, an unforgettable vibe – something small that says:
+            <em>“this interaction meant something.”</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="section-title-row">
+        <h2>Contact</h2>
+        <div class="section-note">for mortals, crushes & cosmic connections</div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="card">
+          <div class="pill-label">How to reach me</div>
+          <div class="contact-links">
+
+            <div class="contact-item">
+              <div>
+                <div class="contact-label">Telegram</div>
+                <div class="contact-placeholder">
+                  <!-- TODO: Add your actual @username here -->
+                  @your_telegram_here
+                </div>
+              </div>
+              <!-- TODO: Replace # with your Telegram link, e.g. https://t.me/username -->
+              <a class="contact-link-btn" href="#" target="_blank" rel="noreferrer">
+                open chat
+              </a>
+            </div>
+
+            <div class="contact-item">
+              <div>
+                <div class="contact-label">Email</div>
+                <div class="contact-placeholder">
+                  <!-- TODO: Add your email here -->
+                  your.email@example.com
+                </div>
+              </div>
+              <!-- TODO: Replace mailto with your real email -->
+              <a class="contact-link-btn" href="mailto:your.email@example.com">
+                send mail
+              </a>
+            </div>
+
+            <div class="contact-item">
+              <div>
+                <div class="contact-label">Other links</div>
+                <div class="contact-placeholder">
+                  <!-- TODO: Add any other link (blog, future socials, etc.) -->
+                  Add a link you want people to find you through.
+                </div>
+              </div>
+              <!-- TODO: Replace # with any link you want (website, portfolio, etc.) -->
+              <a class="contact-link-btn" href="#" target="_blank" rel="noreferrer">
+                visit
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pill-label">What you should know first</div>
+          <p class="bio">
+            I’m open to <strong>genuine conversations, creative collabs, emotional nerd talk,
+            and spiritually curious people</strong>.
+          </p>
+          <p class="bio" style="margin-top:0.7rem;">
+            If your energy is <em>honest, respectful, and interesting</em>, we’ll probably get along.
+            If it’s low-effort, manipulative, or confusing on purpose – the universe will kindly escort you out.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>© <span id="year"></span> Gerasim. All feelings reserved.</div>
+    <div>Built in a witchy mood with HTML & a bit of magic.</div>
+  </footer>
+
+  <script>
+    // Set current year automatically
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
